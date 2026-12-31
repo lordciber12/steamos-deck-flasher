@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0 (unreleased) — step 2B-2a: Write page
+- `gui/pages/write.py` + non-tk `write_ctl.WriteController`: runs the plan through `runner.run_plan` in a worker thread (animated progress bar, step checklist from the plan steps, log pane, cancel). Simulation by default and forced by `STEAMOS_DECK_FLASHER_SIMULATE=1`; in simulation no command is run and no device is opened. A real write needs the simulation switch OFF and the typed device confirmation from the USB page. Missing root/admin shows the existing `need_root_linux` / `need_admin_windows` message; the app never elevates itself. Errors are mapped to i18n keys (ES + EN); the demo device is refused for real writes.
+- Tests: `tests/test_write_ctl.py` (progress, cancel, error mapping, no subprocess/device use in simulation) and `tests/test_gui_write.py` (Tk, skipped without a display). Not verified: real USB, real image, Windows, human visual review. Done page is still a placeholder; no screenshot yet.
+
 ## 0.1.0 (unreleased) — step 2B-1: Image and USB pages
 - `gui/pages/image.py`: Steam EULA checkbox (unchecked by default, link to Valve's page) gates the Download button; download runs in a worker thread with a queue (animated progress bar, speed/ETA, cancel); or pick a local `.img.bz2` / `.img.zip` / `.img`. Integrity chips: archive intact (green), matches the hash you supplied (green), NOT compared with a Valve hash (amber, always shown), damaged / mismatch / invalid hash (red). Optional expected SHA-256 field (re-evaluated without re-hashing). Next stays disabled until the check passes.
 - `gui/pages/usb.py`: device cards (model, id, bus, size) from `devices.py`, safe removable drives only and large enough for the image; nothing preselected; Refresh; empty-state illustration; simulation switch on the page; Next on a selected card opens the `DarkModal` that requires the exact device id (no yes / all). The confirmation is asked again every time the page is entered.

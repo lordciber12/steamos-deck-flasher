@@ -138,7 +138,8 @@ class App(tk.Tk):
         from .pages.image import ImagePage
         from .pages.usb import UsbPage
         from .pages.welcome import WelcomePage
-        real = {"welcome": WelcomePage, "image": ImagePage, "usb": UsbPage}
+        from .pages.write import WritePage
+        real = {"welcome": WelcomePage, "image": ImagePage, "usb": UsbPage, "write": WritePage}
         pages = {}
         for s in STEPS:
             cls = real.get(s) or make_page_class(s)
