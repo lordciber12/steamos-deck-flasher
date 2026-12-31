@@ -131,6 +131,11 @@ class WizardController:
         self.state.download_state, self.state.error = "failed", message
         self._changed()
 
+    def download_cancelled(self):
+        s = self.state
+        s.download_state, s.download_fraction, s.error = "idle", 0.0, ""
+        self._changed()
+
     def set_local_image(self, path: str):
         s = self.state
         s.image_source, s.image_path, s.download_state = "local", path, "idle"

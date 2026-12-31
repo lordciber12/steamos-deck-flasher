@@ -1,4 +1,4 @@
-"""Open the decompressed image stream from a .img.bz2 or .img.zip archive."""
+"""Open the decompressed image stream from a .img.bz2 / .img.zip archive or a raw .img file."""
 import bz2
 import contextlib
 import zipfile
@@ -17,7 +17,9 @@ def detect_format(path: str) -> str:
         return "bz2"
     if low.endswith(".zip"):
         return "zip"
-    raise ImageFormatError("unsupported archive type (expected .img.bz2 or .img.zip)")
+    if low.endswith(".img"):
+        return "raw"
+    raise ImageFormatError("unsupported image type (expected .img.bz2, .img.zip or .img)")
 
 
 @contextlib.contextmanager
@@ -34,5 +36,8 @@ def open_image(path: str, fmt: str = "") -> Iterator[BinaryIO]:
                 raise ImageFormatError("zip must contain exactly one .img file")
             with z.open(imgs[0]) as f:
                 yield f
+    elif fmt == "raw":
+        with open(path, "rb") as f:
+            yield f
     else:
         raise ImageFormatError("unknown format: %s" % fmt)

@@ -151,7 +151,13 @@ class AnimatedProgressBar(_Hover):
     def __init__(self, master, width=420, height=14):
         super().__init__(master, width, height)
         self.target, self.shown, self._last, self._job = 0.0, 0.0, None, None
+        self.bind("<Destroy>", self._stop, add="+")
         self.paint()
+
+    def _stop(self, event):
+        if event.widget is self and self._job is not None:
+            self.after_cancel(self._job)
+            self._job = None
 
     def set_value(self, fraction):
         self.target = anim.clamp01(fraction)
