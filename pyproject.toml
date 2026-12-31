@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "steamos-deck-flasher"
+version = "0.1.0"
+description = "Safely make a SteamOS recovery/reinstall USB for Steam Deck from Valve's official image."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Anthony Atencio / ElementX Corporation" }]
+dependencies = []
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+]
+
+[project.scripts]
+steamos-deck-flasher = "steamos_deck_flasher.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

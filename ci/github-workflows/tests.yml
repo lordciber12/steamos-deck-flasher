@@ -1,0 +1,26 @@
+# Template: copy to .github/workflows/tests.yml (kept here because this repo's automation may not edit .github/).
+name: tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.8", "3.12"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Compile check
+        run: python -m compileall -q src tests
+      - name: Unit tests
+        run: python -m unittest discover -v
+        env:
+          STEAMOS_DECK_FLASHER_SIMULATE: "1"
