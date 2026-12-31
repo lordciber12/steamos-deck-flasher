@@ -135,11 +135,12 @@ class App(tk.Tk):
         self.back_btn.pack(side="right", padx=10)
 
     def _build_pages(self):
+        from .pages.done import DonePage
         from .pages.image import ImagePage
         from .pages.usb import UsbPage
         from .pages.welcome import WelcomePage
         from .pages.write import WritePage
-        real = {"welcome": WelcomePage, "image": ImagePage, "usb": UsbPage, "write": WritePage}
+        real = {"welcome": WelcomePage, "image": ImagePage, "usb": UsbPage, "write": WritePage, "done": DonePage}
         pages = {}
         for s in STEPS:
             cls = real.get(s) or make_page_class(s)
