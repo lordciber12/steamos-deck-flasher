@@ -33,6 +33,14 @@ class Page(tk.Frame):
     def on_show(self):
         pass
 
+    def before_next(self):
+        """Return True to swallow a Next click (e.g. the page opens a confirmation modal first)."""
+        return False
+
+    def next_enabled(self, default):
+        """Let a page keep Next clickable when it does its own gating; `default` is wizard.can_next()."""
+        return default
+
 
 class PlaceholderPage(Page):
     """Foundation stand-in for pages built in later steps."""
@@ -67,8 +75,9 @@ def make_page_class(step):
 
 
 class App(tk.Tk):
-    def __init__(self, wizard=None, lang=None, env=None):
+    def __init__(self, wizard=None, lang=None, env=None, deps=None):
         super().__init__()
+        self.deps = dict(deps or {})     # injectable collaborators for pages (downloader, checker, lister, ...)
         self.wizard = wizard or WizardController(env)
         self.lang = lang if lang in i18n.LANGS else i18n.detect_language(env)
         self.current, self._trans, self._busy = None, None, False
@@ -126,10 +135,13 @@ class App(tk.Tk):
         self.back_btn.pack(side="right", padx=10)
 
     def _build_pages(self):
+        from .pages.image import ImagePage
+        from .pages.usb import UsbPage
         from .pages.welcome import WelcomePage
+        real = {"welcome": WelcomePage, "image": ImagePage, "usb": UsbPage}
         pages = {}
         for s in STEPS:
-            cls = WelcomePage if s == "welcome" else make_page_class(s)
+            cls = real.get(s) or make_page_class(s)
             pages[s] = cls(self.stage, self)
         return pages
 
@@ -153,6 +165,9 @@ class App(tk.Tk):
 
     # -- actions ------------------------------------------------------
     def go_next(self):
+        page = self.pages.get(self.wizard.state.step)
+        if page is not None and page.before_next():
+            return
         self.wizard.next()
 
     def go_back(self):
@@ -191,7 +206,7 @@ class App(tk.Tk):
         self.back_btn.set_text(self.t("btn_back"))
         self.next_btn.set_text(self.t("btn_next"))
         self.back_btn.set_enabled(wz.can_back())
-        self.next_btn.set_enabled(wz.can_next())
+        self.next_btn.set_enabled(self.pages[step].next_enabled(wz.can_next()) and step != STEPS[-1])
         reason = wz.blocked_reason()
         self.hint.configure(text=self.t(reason) if reason and step != "done" else "")
         if step != self.current:

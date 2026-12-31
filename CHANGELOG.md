@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.0 (unreleased) — step 2B-1: Image and USB pages
+- `gui/pages/image.py`: Steam EULA checkbox (unchecked by default, link to Valve's page) gates the Download button; download runs in a worker thread with a queue (animated progress bar, speed/ETA, cancel); or pick a local `.img.bz2` / `.img.zip` / `.img`. Integrity chips: archive intact (green), matches the hash you supplied (green), NOT compared with a Valve hash (amber, always shown), damaged / mismatch / invalid hash (red). Optional expected SHA-256 field (re-evaluated without re-hashing). Next stays disabled until the check passes.
+- `gui/pages/usb.py`: device cards (model, id, bus, size) from `devices.py`, safe removable drives only and large enough for the image; nothing preselected; Refresh; empty-state illustration; simulation switch on the page; Next on a selected card opens the `DarkModal` that requires the exact device id (no yes / all). The confirmation is asked again every time the page is entered.
+- Non-tk controllers with tests: `image_ctl.ImageController` (injectable downloader/checker/resolver) and `usb_ctl.UsbController` (injectable device lister).
+- `imagefile`: raw `.img` files are accepted (no internal checksum, so the chip says "readable", not "intact"). `WizardController.download_cancelled()`. `App(deps=...)` injects page collaborators; `Page.before_next()` / `Page.next_enabled()` hooks.
+- i18n ES + EN for both pages; `AnimatedProgressBar` cancels its timer on destroy; `tools/screenshot.py` takes a page name; new screenshots `page-2-image.png`, `page-3-usb.png` (simulated data).
+- Known limits: more than about four device cards overflow the page at the minimum window size (no scrolling yet); device listing runs on the GUI thread; the real download has only been tested with a fake downloader; no real USB/Valve image/Windows run.
+
 ## 0.1.0 (unreleased) — step 2A: GUI foundation (no real pages yet)
 - `gui/` package (tkinter, imported lazily so the CLI never needs it): dark `theme`, pure `anim` (easing, colour blend, tween), vector `icons`, and `widgets` (RoundedButton, Card with hover glow, AnimatedProgressBar, StatusChip, Switch, StepSidebar, DarkModal for typed confirmation, Toast).
 - `wizard.WizardController`: pure-Python steps welcome -> image -> usb -> write -> done with Next/Back gating (EULA before download, image integrity, typed device confirmation), write-progress model, simulation flag (default ON; `STEAMOS_DECK_FLASHER_SIMULATE=1` locks it ON).

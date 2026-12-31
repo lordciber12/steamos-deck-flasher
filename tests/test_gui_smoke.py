@@ -34,9 +34,9 @@ def pump(root, seconds=.4):
 
 @unittest.skipUnless(HAVE_GUI, "needs tkinter and a display (try: xvfb-run -a python -m unittest)")
 class GuiSmoke(unittest.TestCase):
-    def make(self, env=None, lang="en"):
+    def make(self, env=None, lang="en", deps=None):
         from steamos_deck_flasher.gui.app import App
-        app = App(lang=lang, env={} if env is None else env)
+        app = App(lang=lang, env={} if env is None else env, deps={"lister": lambda: [], **(deps or {})})
         self.addCleanup(app.destroy)
         app.update()
         return app
