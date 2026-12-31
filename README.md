@@ -1,21 +1,223 @@
-# steamos-deck-flasher
-Free, open-source (MIT) Windows + Linux dark-UI wizard to make a Steam Deck / SteamOS recovery USB: official Valve image, EULA step, integrity checks, safe typed-device write + read-back verify. Simulation by default.
+<p align="center"><img src="assets/logo.png" alt="SteamOS Deck Flasher logo" width="128"></p>
 
-## Run
+<h1 align="center">SteamOS Deck Flasher</h1>
 
-    python -m steamos_deck_flasher        # opens the GUI (same as: steamos-deck-flasher gui)
-    steamos-deck-flasher --help           # command-line engine
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green.svg"></a>
+  <img alt="Python 3.8+" src="https://img.shields.io/badge/python-3.8%2B-blue.svg">
+  <img alt="Platform: Windows | Linux" src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey.svg">
+</p>
 
-The GUI needs Python's tkinter and a display; without them it prints a message to stderr and exits 2.
-Set `STEAMOS_DECK_FLASHER_SIMULATE=1` to lock simulation ON. Status: all five pages (Welcome, Image, USB drive, Write, Done) are real. Everything has been exercised only in simulation with fake devices and a fake image; no real USB, Steam Deck or Windows run has been done.
+<p align="center">English | <a href="README.es.md">Español</a></p>
 
-![Welcome page, simulated data](docs/screenshots/page-1-welcome.png)
-![Image page, simulated data](docs/screenshots/page-2-image.png)
-![USB page, simulated data](docs/screenshots/page-3-usb.png)
-![Write page, simulated run](docs/screenshots/page-4-write.png)
-![Done page after a simulated run](docs/screenshots/page-5-done.png)
+A free, open-source (MIT) dark-themed wizard, plus a command line, that makes a **SteamOS recovery / reinstall USB drive** for the Steam Deck from Valve's official image. It runs on Windows and Linux, has no dependencies beyond Python's standard library, and **simulates by default**: nothing is written to any drive until you switch simulation off and type the device id.
 
-## Tests
+> **Status: 0.1.0, pre-release.** Everything has been exercised only in simulation with fake devices and a fake image. It has **not** been tried on a real USB drive, a real Steam Deck, real Windows or a real download from Valve. See [Verified vs NOT verified](#verified-vs-not-verified) before you trust it with a drive.
 
-    PYTHONPATH=src python -m unittest discover                 # GUI smoke tests skip without a display
-    xvfb-run -a python -m unittest discover                    # with a virtual display
+## Contents
+
+[Features](#features) · [How it works](#how-it-works) · [Screenshots](#screenshots) · [Install](#install) · [Command line](#command-line) · [Safety model](#safety-model) · [Integrity](#integrity-what-is-and-is-not-checked) · [Verified vs NOT verified](#verified-vs-not-verified) · [Prior art](#prior-art--why-this-exists) · [How to boot](#how-to-boot-the-usb-on-a-steam-deck) · [Roadmap](#roadmap) · [Contributing](#contributing) · [Support](#support-the-project) · [CI](#ci-note) · [License](#license)
+
+## Features
+
+- Five-page wizard (Welcome, Image, USB drive, Write, Done) in Spanish and English, with a dark UI.
+- Finds the newest official recovery image on Valve's host, or uses a file you already have (`.img.bz2`, `.img.zip` or raw `.img`).
+- Shows the Steam EULA and requires you to accept it **before** anything is downloaded.
+- Resumable download that only talks to Valve's official image host over HTTPS (re-checked on every redirect).
+- Archive integrity check (full decompress, internal checksums) and optional comparison with a SHA-256 you provide.
+- Lists only drives that are safe to offer; the system disk is never offered.
+- Typed confirmation of the exact device id, raw block-wise write, `fsync`, then **read-back SHA-256 verification**.
+- Command-line engine with documented exit codes for scripting and for machines with no display.
+- Standard library only. No telemetry. The image is never bundled.
+
+## How it works
+
+1. **Pick a device family** (Steam Deck, Steam Machine or Steam Frame; the Deck is the one this project is built around).
+2. **Get the image**: tick the EULA box and download, or choose a local file. The archive is fully decompressed and checksummed.
+3. **Choose the USB drive** from the safe list and type its id to confirm.
+4. **Write**: the plan (unmount, write, sync, read back) is run; progress, step list and log are shown.
+5. **Done**: boot instructions for the device.
+
+A longer technical walkthrough is in [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md).
+
+## Screenshots
+
+Real captures made under a virtual display (Xvfb) with **simulated** data: a tiny generated archive and a fake drive. No real drive or Valve image appears in them, and no human has reviewed them for visual polish.
+
+| | |
+|---|---|
+| ![screenshot: Welcome page](docs/screenshots/page-1-welcome.png) | ![screenshot: Image page](docs/screenshots/page-2-image.png) |
+| ![screenshot: USB drive page](docs/screenshots/page-3-usb.png) | ![screenshot: Write page, simulated run](docs/screenshots/page-4-write.png) |
+| ![screenshot: Done page after a simulated run](docs/screenshots/page-5-done.png) | |
+
+### Mockups
+
+Hand-authored SVG illustrations (generated by [`tools/make_mockups.py`](tools/make_mockups.py) from the theme colours and English strings). **They are mockups / illustrations, not screenshots**; the drives, names and numbers in them are made up, and they have not been visually reviewed either.
+
+| | |
+|---|---|
+| ![mockup / illustration, not a screenshot: Welcome](docs/mockups/page-1-welcome.svg) | ![mockup / illustration, not a screenshot: Image](docs/mockups/page-2-image.svg) |
+| ![mockup / illustration, not a screenshot: USB drive with the typed confirmation](docs/mockups/page-3-usb.svg) | ![mockup / illustration, not a screenshot: Write](docs/mockups/page-4-write.svg) |
+| ![mockup / illustration, not a screenshot: Done](docs/mockups/page-5-done.svg) | |
+
+## Install
+
+You need Python 3.8 or newer (3.8 is the declared minimum and has **not** been tested; see below). The GUI also needs `tkinter` (on Debian/Ubuntu: the `python3-tk` package) and a display; the command line does not.
+
+```
+git clone https://github.com/lordciber12/steamos-deck-flasher
+cd steamos-deck-flasher
+pip install .
+python -m steamos_deck_flasher        # opens the GUI; same as: steamos-deck-flasher gui
+```
+
+Without installing, from a checkout: `PYTHONPATH=src python -m steamos_deck_flasher` (Windows PowerShell: `$env:PYTHONPATH="src"; python -m steamos_deck_flasher`).
+
+The package is not published on PyPI. A wheel can be built locally with `python -m pip wheel . --no-deps`; see [docs/PACKAGING.md](docs/PACKAGING.md) for that, the release zip, and an optional PyInstaller recipe.
+
+**Real writes need root (Linux) or Administrator (Windows).** The program never elevates itself and never asks for or stores a password: start it yourself that way (for example under `sudo`, or "Run as administrator"). Simulation needs no special rights. Whether a root GUI session can open a window on your desktop depends on your setup and has not been tested; the command line works either way.
+
+Set `STEAMOS_DECK_FLASHER_SIMULATE=1` to lock simulation ON (no write is possible while it is set). `STEAMOS_DECK_FLASHER_LANG=es` or `en` (or `--lang`) picks the message language.
+
+## Command line
+
+`steamos-deck-flasher --help` lists everything. The global `--lang es|en` goes before the subcommand.
+
+```
+steamos-deck-flasher version
+steamos-deck-flasher gui                                   # same as running with no arguments
+
+# What is available on Valve's host (newest per family; falls back to a pinned, possibly stale entry if the index can't be read)
+steamos-deck-flasher catalog
+steamos-deck-flasher catalog --all --format zip --json
+steamos-deck-flasher catalog --offline                     # no network, pinned fallback only
+
+# Download (refuses unless you pass the flag meaning you read and accept the Steam EULA)
+steamos-deck-flasher download --accept-valve-eula --family deck --dest ~/Downloads
+steamos-deck-flasher download --accept-valve-eula --url https://steamdeck-images.steamos.cloud/recovery/<file>.img.bz2
+
+# Check an archive; --sha256 is a hash YOU obtained elsewhere (archive or decompressed image)
+steamos-deck-flasher verify ~/Downloads/<file>.img.bz2
+steamos-deck-flasher verify ~/Downloads/<file>.img.bz2 --sha256 <64 hex characters>
+
+# Devices that are safe to offer; --all shows every disk with the reason it is refused
+steamos-deck-flasher list-devices
+steamos-deck-flasher list-devices --all --json
+
+# Write. Without --write it only prints the plan.
+steamos-deck-flasher write --image <file>.img.bz2 --device /dev/sdX
+# With --write: integrity check, typed confirmation, then a SIMULATED run (nothing is written)
+steamos-deck-flasher write --image <file>.img.bz2 --device /dev/sdX --write
+# A real write: add --no-simulate, run as root/Administrator, and type the device id when asked
+sudo steamos-deck-flasher write --image <file>.img.bz2 --device /dev/sdX --write --no-simulate
+```
+
+Windows ids look like `PhysicalDrive2`. `--allow-fixed-disk` (on `list-devices` and `write`) also offers non-removable disks other than the system disk; avoid it unless you know why you need it.
+
+Exit codes: `0` ok, `1` error, `2` usage error, `3` EULA not accepted, `4` integrity check failed, `5` refused for safety, `6` not confirmed, `7` needs root/Administrator, `130` cancelled.
+
+## Safety model
+
+- **Typed confirmation, no default.** The GUI asks for the exact device id (for example `/dev/sdb`) every time the USB page is entered. The command line accepts the exact id or the unambiguous "model + size" label. "yes", "all", empty input and end-of-input all mean no. There is no "yes to all".
+- **The running system's disk is never offered**, even with `--allow-fixed-disk`. On Linux a disk is treated as the system disk if it or any partition on it is mounted at `/`, `/boot`, `/efi`, `/home`, `/var`, `/usr`, `/etc`, `/opt` and similar, or is swap. On Windows it is the disk flagged boot/system or holding `C:`.
+- **Fixed disks are hidden by default.** Only removable / USB / SD-class drives of at least 8 GB that can hold the image are listed. This is also what protects a Steam Deck's own internal drive if you run this tool on a Deck: it is a fixed NVMe disk that holds the running system, so it is hidden twice over. There is no special code that recognises "a Steam Deck"; the protection is the two rules above. The Deck's microSD slot counts as removable and is flagged with a warning, so check which card you pick.
+- **Simulation is the default.** The GUI starts with the Simulation switch on; the command line simulates unless you pass `--no-simulate`; `STEAMOS_DECK_FLASHER_SIMULATE=1` forces it on everywhere. A simulation runs no command and opens no device, and the Done page says plainly that the USB will not boot.
+- **EULA before download.** The image is Valve's software under the Steam EULA, so you must accept it first (checkbox in the GUI, `--accept-valve-eula` on the CLI).
+- **Official host only.** Downloads must be HTTPS to Valve's image host, re-checked on every redirect.
+- **The device is re-checked right before a real write**; if it changed or is no longer safe, the run stops.
+- **Read-back verification.** After writing, the drive is read back and its SHA-256 compared with what was written. A mismatch is reported as a failure.
+- **Commands are argument lists, never shell strings**, and a device id must match a strict pattern before it can appear in one.
+- **No telemetry.** The only network traffic is reading Valve's image index and downloading the image from Valve's host. No analytics, no update checks, no accounts.
+- **The image is never bundled** or mirrored by this project.
+
+## Integrity: what is and is not checked
+
+Valve does **not** publish a hash for the recovery images, so this tool cannot tell you the file is authentic.
+
+What it does:
+
+- Fully decompresses the archive and relies on the bz2 / zip internal checksums to detect corruption or truncation.
+- Computes the SHA-256 of the archive and of the decompressed image and shows both.
+- If you paste or pass a SHA-256 that you got from a source you trust, tells you whether it matches either form.
+- Always shows a warning chip: "NOT compared against a Valve-published hash".
+
+What it does not do: prove the image really came from Valve. It is only as trustworthy as the official download host and your connection to it (HTTPS). A raw `.img` has no internal checksum, so it is reported as "readable", not "intact".
+
+## Verified vs NOT verified
+
+**Verified** (recorded runs, see the changelog and the pull request that introduced this README):
+
+- The unit-test suite, which runs the engine in simulation against fake devices, fake command runners and a fake image.
+- The GUI smoke tests under `xvfb-run` (a virtual display): all five pages are walked through in simulation.
+
+**NOT verified:**
+
+- A write to a **real USB drive**.
+- A **real Steam Deck**: booting a drive made by this tool, and running the tool on a Deck.
+- **Real Windows** (PowerShell disk listing, `Clear-Disk`, raw device access, the admin check).
+- A **real download** of a Valve image (the downloader has only run against fake servers/readers).
+- **Python 3.8** (tests were run on a newer Python only).
+- **Human visual review** of the GUI, the screenshots and the mockups.
+- **CI**: there is none running; see the [CI note](#ci-note).
+
+Treat the first real write as an experiment: use a drive with nothing on it that you care about, and keep your Deck's data backed up.
+
+## Prior art / why this exists
+
+Facts below are as understood on 30 Dec 2026; check the linked pages for their current state. Each of these is a legitimate way to do the job.
+
+- **Valve's own guide** (SteamOS recovery instructions) recommends writing the image with tools such as Rufus or balenaEtcher, or on Linux with `bzcat` piped to `dd`. These are mature, general-purpose tools. The price of generality is that they know nothing about SteamOS: you find and download the image yourself and choose the target drive yourself.
+- **[ryanrudolfoba/SteamOS-Recovery-Downloader-and-Flasher](https://github.com/ryanrudolfoba/SteamOS-Recovery-Downloader-and-Flasher)** is a bash script meant to run on the Steam Deck itself, which is handy when you have no other computer. In the revision we read it checks the download against a hard-coded MD5 (so it needs updating whenever Valve changes the image) and writes to `/dev/sda` (so it relies on that being your USB drive). That is a reasonable trade-off for a small script, but it is not what this project does.
+- **[pathartl/SteamDeck.Recovery.VHD](https://github.com/pathartl/SteamDeck.Recovery.VHD)** automatically converts the latest recovery image to a VHD for IODD-style multi-boot devices. It solves a different problem (an IODD device rather than a USB stick).
+- **Ventoy** is popular for multi-boot sticks, but Valve does not support it for SteamOS recovery, so it is not a substitute for a plain written image.
+
+SteamOS Deck Flasher aims at the gap between these: a Windows-and-Linux wizard that finds the official image, makes you accept the EULA, offers only safe drives, asks for a typed confirmation, verifies by read-back and is honest about what it could not check. It is not endorsed by or affiliated with Valve.
+
+## How to boot the USB on a Steam Deck
+
+1. Power the Deck completely off (not sleep) and plug in the USB drive.
+2. Hold **Volume Down**, press **Power**, and release both when you hear the chime.
+3. In the boot menu, choose the USB drive.
+4. In the recovery menu pick one of:
+   - **Re-image**: **wipes everything**, games and data included.
+   - **Repair** / reinstall: tries to keep your games and data.
+   - **Recovery tools**: extra troubleshooting tools.
+
+For the Steam Machine and Steam Frame the Done page only gives generic steps and links Valve's recovery page, because their key combinations and menu wording could not be confirmed here. Valve's page: <https://help.steampowered.com/en/faqs/view/1B71-EDF2-EB6D-2BB3>.
+
+## Roadmap
+
+Ideas, not promises:
+
+- Run the real-hardware checks listed above and fix what they find.
+- SteamOS images for other handhelds, such as the Lenovo Legion Go S.
+- Steam Frame recovery over QDL (Valve documents it; this tool does not do it).
+- Scrolling for many drive cards on the USB page (known limit today: more than about four overflow at the minimum window size).
+- Running device listing off the GUI thread.
+
+## Contributing
+
+Bug reports, fixes and real-hardware test reports are welcome; reports from real USB / Deck / Windows runs are the most valuable thing right now. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to run the tests and the ground rules, and [SECURITY.md](SECURITY.md) to report a vulnerability.
+
+```
+PYTHONPATH=src python -m unittest discover        # GUI smoke tests skip without a display
+xvfb-run -a python -m unittest discover           # with a virtual display (Linux)
+```
+
+## Support the project
+
+The tool is free and will stay free. If you want to support it, these are placeholders that are **not set up yet**:
+
+- GitHub Sponsors: TODO
+- Ko-fi: TODO
+- PayPal: TODO
+
+[`ci/FUNDING.yml.example`](ci/FUNDING.yml.example) is a template for GitHub's funding button; the repository owner has to copy it to `.github/FUNDING.yml` and fill in real handles.
+
+## CI note
+
+No continuous integration is running yet. A ready-made workflow template is in [`ci/github-workflows/tests.yml`](ci/github-workflows/tests.yml) (Ubuntu and Windows, Python 3.8 and 3.12). It is kept outside `.github/` because automated changes to that folder are not allowed here, so **the repository owner must copy it to `.github/workflows/tests.yml`**. Until someone does and it passes, the Python 3.8 and Windows claims stay unverified.
+
+## License
+
+[MIT](LICENSE). © 2026 Anthony Atencio / ElementX Corporation. "Steam", "Steam Deck" and "SteamOS" are trademarks of Valve Corporation; this project is independent and the SteamOS image is Valve's software under the Steam EULA.

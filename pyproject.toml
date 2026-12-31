@@ -18,6 +18,9 @@ classifiers = [
   "Operating System :: POSIX :: Linux",
 ]
 
+[project.urls]
+Homepage = "https://github.com/lordciber12/steamos-deck-flasher"
+
 [project.scripts]
 steamos-deck-flasher = "steamos_deck_flasher.cli:main"
 
