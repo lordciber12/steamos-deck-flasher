@@ -27,6 +27,7 @@ class Deps:
     privileged: Optional[Callable[[], bool]] = None
     run_cmd: Callable = subprocess.run
     open_device: Callable = open
+    launch_gui: Optional[Callable] = None     # lang=..., env=... -> exit code; default: gui.launch.run
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -35,6 +36,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--lang", choices=i18n.LANGS, help="message language (default: from environment)")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("version", help="print the version")
+    sub.add_parser("gui", help="open the graphical wizard (also the default with no arguments)")
     c = sub.add_parser("catalog", help="list official images")
     c.add_argument("--offline", action="store_true", help="skip the network; use the pinned fallback")
     c.add_argument("--all", action="store_true", help="show every image, not only the newest per device family")
@@ -68,6 +70,8 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Optional[List[str]] = None, deps: Optional[Deps] = None, out=None, err=None) -> int:
     out, err = out or sys.stdout, err or sys.stderr
     deps = deps or Deps()
+    if argv is None:
+        argv = sys.argv[1:] or ["gui"]          # `python -m steamos_deck_flasher` opens the GUI
     try:
         args = build_parser().parse_args(argv)
     except SystemExit as e:
@@ -86,6 +90,14 @@ def main(argv: Optional[List[str]] = None, deps: Optional[Deps] = None, out=None
 def _cmd_version(args, deps, out, err, lang, say):
     print("steamos-deck-flasher " + __version__, file=out)
     return OK
+
+
+def _cmd_gui(args, deps, out, err, lang, say):
+    launch = deps.launch_gui
+    if launch is None:
+        from .gui import launch as _launch
+        launch = lambda **kw: _launch.run(err=err, **kw)  # noqa: E731
+    return launch(lang=lang, env=deps.env)
 
 
 def _cmd_catalog(args, deps, out, err, lang, say):
@@ -253,7 +265,7 @@ def _cmd_write(args, deps, out, err, lang, say):
     return OK
 
 
-_COMMANDS = {"version": _cmd_version, "catalog": _cmd_catalog, "download": _cmd_download,
+_COMMANDS = {"version": _cmd_version, "gui": _cmd_gui, "catalog": _cmd_catalog, "download": _cmd_download,
              "verify": _cmd_verify, "list-devices": _cmd_list, "write": _cmd_write}
 
 
