@@ -18,7 +18,8 @@ class I18nTests(unittest.TestCase):
             self.assertEqual(fields(i18n.EN[k]), fields(i18n.ES[k]), k)
 
     def test_nothing_empty_and_spanish_differs(self):
-        same = [k for k in i18n.EN if i18n.EN[k] == i18n.ES[k]]
+        brands = {"app_title", "family_deck", "family_machine", "family_frame"}   # product names are not translated
+        same = [k for k in i18n.EN if i18n.EN[k] == i18n.ES[k] and k not in brands]
         self.assertEqual(same, [])
         for lang in i18n.LANGS:
             self.assertTrue(all(v.strip() for v in i18n.STRINGS[lang].values()))
