@@ -3,6 +3,7 @@ import os
 from typing import Dict
 
 EULA_URL = "https://store.steampowered.com/steamos/download/?ver=steamdeck"
+RECOVERY_HELP_URL = "https://help.steampowered.com/en/faqs/view/1B71-EDF2-EB6D-2BB3"   # Valve: SteamOS Recovery and Troubleshooting
 
 EN = {
     "chip_archive_intact": "Archive intact: decompresses fully, internal checksums valid",
@@ -141,6 +142,35 @@ EN = {
     "write_err_image": "The image could not be read: {detail}",
     "write_err_unknown": "Unexpected error: {detail}",
     "modal_prompt": "Type {device} exactly to confirm",
+    "done_title_real": "Your recovery USB is ready",
+    "done_title_sim": "Simulation finished: no USB was made",
+    "done_banner_sim": "THIS WAS ONLY A SIMULATION. Nothing was written, no device was touched, and the USB drive "
+                       "will NOT boot. Turn the Simulation switch off and run the wizard again to make a real recovery drive.",
+    "done_banner_real": "Written to {device} and verified by read-back. Eject the drive safely before unplugging it.",
+    "done_boot_title": "How to boot it on your {name}",
+    "done_boot_title_sim": "How you would boot it on your {name} after a real write",
+    "done_deck_1": "Power the Steam Deck completely off (not sleep).",
+    "done_deck_2": "Plug in the USB drive.",
+    "done_deck_3": "Hold Volume Down, press Power, and release both when you hear the chime.",
+    "done_deck_4": "In the boot menu, choose the USB drive.",
+    "done_other_1": "Power the {name} completely off.",
+    "done_other_2": "Plug in the USB drive.",
+    "done_other_3": "Open the boot menu as described on Valve's recovery page (link below).",
+    "done_other_4": "Choose the USB drive.",
+    "done_menu_title": "Then pick an option in the recovery menu",
+    "done_opt_reimage": "Re-image",
+    "done_opt_reimage_d": "WIPES EVERYTHING: games and data are erased.",
+    "done_opt_repair": "Repair",
+    "done_opt_repair_d": "Tries to keep your games and data.",
+    "done_opt_tools": "Recovery tools",
+    "done_opt_tools_d": "Extra tools for troubleshooting.",
+    "done_note_other": "Key combinations and menu wording for the {name} can differ from the Steam Deck's: "
+                       "follow Valve's page if it says otherwise.",
+    "done_note_frame_qdl": "Valve also documents a second recovery method for the Steam Frame that uses QDL. "
+                           "This tool does not do it; see Valve's page.",
+    "done_help_link": "Valve's recovery instructions: {url}",
+    "done_btn_again": "Start over",
+    "done_btn_close": "Close",
 }
 
 ES = {
@@ -281,6 +311,35 @@ ES = {
     "write_err_image": "No se pudo leer la imagen: {detail}",
     "write_err_unknown": "Error inesperado: {detail}",
     "modal_prompt": "Escribe {device} exactamente para confirmar",
+    "done_title_real": "Tu USB de recuperación está listo",
+    "done_title_sim": "Simulación terminada: no se creó ningún USB",
+    "done_banner_sim": "ESTO FUE SOLO UNA SIMULACIÓN. No se escribió nada, no se tocó ningún dispositivo y la unidad USB "
+                       "NO arrancará. Desactiva el interruptor de Simulación y ejecuta el asistente otra vez para crear un USB de recuperación real.",
+    "done_banner_real": "Escrito en {device} y verificado por relectura. Expulsa la unidad de forma segura antes de desconectarla.",
+    "done_boot_title": "Cómo arrancarlo en tu {name}",
+    "done_boot_title_sim": "Cómo lo arrancarías en tu {name} después de una escritura real",
+    "done_deck_1": "Apaga la Steam Deck por completo (no en suspensión).",
+    "done_deck_2": "Conecta la unidad USB.",
+    "done_deck_3": "Mantén Volumen Abajo, pulsa Encendido y suelta ambos cuando oigas el tono.",
+    "done_deck_4": "En el menú de arranque, elige la unidad USB.",
+    "done_other_1": "Apaga la {name} por completo.",
+    "done_other_2": "Conecta la unidad USB.",
+    "done_other_3": "Abre el menú de arranque como indica la página de recuperación de Valve (enlace abajo).",
+    "done_other_4": "Elige la unidad USB.",
+    "done_menu_title": "Después elige una opción en el menú de recuperación",
+    "done_opt_reimage": "Re-image",
+    "done_opt_reimage_d": "BORRA TODO: se eliminan juegos y datos.",
+    "done_opt_repair": "Repair",
+    "done_opt_repair_d": "Intenta conservar tus juegos y datos.",
+    "done_opt_tools": "Herramientas de recuperación",
+    "done_opt_tools_d": "Herramientas adicionales para diagnosticar problemas.",
+    "done_note_other": "Las combinaciones de teclas y los textos del menú de la {name} pueden diferir de los de la Steam Deck: "
+                       "sigue la página de Valve si indica otra cosa.",
+    "done_note_frame_qdl": "Valve también documenta un segundo método de recuperación para la Steam Frame que usa QDL. "
+                           "Esta herramienta no lo hace; consulta la página de Valve.",
+    "done_help_link": "Instrucciones de recuperación de Valve: {url}",
+    "done_btn_again": "Empezar de nuevo",
+    "done_btn_close": "Cerrar",
 }
 
 STRINGS = {"en": EN, "es": ES}  # type: Dict[str, Dict[str, str]]
