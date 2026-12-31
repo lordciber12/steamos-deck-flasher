@@ -7,7 +7,7 @@ Free, open-source (MIT) Windows + Linux dark-UI wizard to make a Steam Deck / St
     steamos-deck-flasher --help           # command-line engine
 
 The GUI needs Python's tkinter and a display; without them it prints a message to stderr and exits 2.
-Set `STEAMOS_DECK_FLASHER_SIMULATE=1` to lock simulation ON. Status: pages 1-3 (Welcome, Image, USB drive) are real; Write and Done are still placeholders.
+Set `STEAMOS_DECK_FLASHER_SIMULATE=1` to lock simulation ON. Status: pages 1-4 (Welcome, Image, USB drive, Write) are real; Done is still a placeholder.
 
 ![Welcome page, simulated data](docs/screenshots/page-1-welcome.png)
 ![Image page, simulated data](docs/screenshots/page-2-image.png)
